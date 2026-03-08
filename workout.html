@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Workout Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;0,700;1,300&family=Instrument+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0d0d;
+  --surface: #161616;
+  --surface2: #1e1e1e;
+  --surface3: #252525;
+  --border: #2a2a2a;
+  --border2: #333;
+  --text: #f0ece4;
+  --text2: #a09890;
+  --text3: #5a5450;
+  --green: #7ec8a0;
+  --green-d: #1d3528;
+  --green-m: #3d6b4f;
+  --purple: #b09fd8;
+  --purple-d: #241d35;
+  --blue: #7ab8e8;
+  --blue-d: #1a2d3d;
+  --amber: #e8b86d;
+  --amber-d: #2d2010;
+  --rose: #e87a7a;
+  --rose-d: #2d1515;
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Instrument Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* NAV */
+.top-nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  background: rgba(13,13,13,0.92);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  height: 56px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-logo {
+  font-family: 'Fraunces', serif;
+  font-size: 18px;
+  color: var(--text);
+  font-style: italic;
+}
+.nav-logo span { color: var(--green); }
+.nav-streak {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 13px; color: var(--text2);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  padding: 5px 12px; border-radius: 20px;
+}
+.streak-num { font-family: 'DM Mono', monospace; color: var(--amber); font-weight: 500; }
+
+/* SCREENS */
+.screen { display: none; padding-top: 72px; min-height: 100vh; }
+.screen.active { display: block; }
+
+/* HOME SCREEN */
+.home-hero {
+  padding: 32px 20px 20px;
+  max-width: 700px; margin: 0 auto;
+}
+.hero-greeting {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(28px,6vw,44px);
+  font-weight: 300;
+  line-height: 1.15;
+  margin-bottom: 8px;
+}
+.hero-greeting em { font-style: italic; color: var(--green); }
+.hero-sub { font-size: 14px; color: var(--text2); line-height: 1.6; margin-bottom: 28px; }
+
+/* WEEK STRIP */
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  max-width: 700px; margin: 0 auto;
+  padding: 0 20px 20px;
+}
+.day-btn {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 6px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.day-btn::before {
+  content: '';
+  position: absolute; inset: 0;
+  opacity: 0; transition: opacity 0.2s;
+}
+.day-btn:hover { transform: translateY(-3px); }
+.day-btn .d-name {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--text3);
+  margin-bottom: 8px;
+}
+.day-btn .d-emoji { font-size: 22px; display: block; margin-bottom: 6px; }
+.day-btn .d-label { font-size: 10px; font-weight: 600; line-height: 1.3; }
+.day-btn .d-done {
+  position: absolute; top: 6px; right: 6px;
+  width: 14px; height: 14px;
+  background: var(--green);
+  border-radius: 50%;
+  display: none; align-items: center; justify-content: center;
+  font-size: 8px; color: #000;
+}
+.day-btn.completed .d-done { display: flex; }
+
+.day-btn.type-strength { border-color: var(--green-m); }
+.day-btn.type-strength .d-label { color: var(--green); }
+.day-btn.type-strength:hover { background: var(--green-d); border-color: var(--green); }
+.day-btn.type-yoga { border-color: #4a3d70; }
+.day-btn.type-yoga .d-label { color: var(--purple); }
+.day-btn.type-yoga:hover { background: var(--purple-d); border-color: var(--purple); }
+.day-btn.type-pilates { border-color: #2a4a60; }
+.day-btn.type-pilates .d-label { color: var(--blue); }
+.day-btn.type-pilates:hover { background: var(--blue-d); border-color: var(--blue); }
+.day-btn.type-rest .d-label { color: var(--text3); }
+.day-btn.today { box-shadow: 0 0 0 2px var(--green); }
+
+/* STATS ROW */
+.stats-row {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 10px; max-width: 700px; margin: 0 auto;
+  padding: 0 20px 24px;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px; text-align: center;
+}
+.stat-num {
+  font-family: 'Fraunces', serif;
+  font-size: 28px; font-weight: 600;
+  color: var(--green); display: block;
+}
+.stat-label { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+/* SECTION TITLE */
+.sec-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--text3);
+  padding: 0 20px; margin-bottom: 12px;
+  max-width: 700px; margin-left: auto; margin-right: auto;
+  display: flex; align-items: center; gap: 10px;
+}
+.sec-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+/* PCOS CARD */
+.pcos-card {
+  max-width: 700px; margin: 0 auto 20px;
+  padding: 0 20px;
+}
+.pcos-inner {
+  background: linear-gradient(135deg, #1d1a2a 0%, #1a2520 100%);
+  border: 1px solid #3a2d5a;
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  display: flex; gap: 14px; align-items: flex-start;
+}
+.pcos-icon { font-size: 28px; flex-shrink: 0; }
+.pcos-title { font-size: 14px; font-weight: 600; color: var(--purple); margin-bottom: 5px; }
+.pcos-text { font-size: 12px; color: var(--text2); line-height: 1.65; }
+
+/* WORKOUT SCREEN */
+.workout-screen { max-width: 700px; margin: 0 auto; padding: 16px 20px 80px; }
+
+.back-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; color: var(--text2);
+  cursor: pointer; margin-bottom: 20px;
+  padding: 7px 14px; border-radius: 20px;
+  background: var(--surface); border: 1px solid var(--border);
+  transition: all 0.15s;
+}
+.back-btn:hover { color: var(--text); border-color: var(--border2); }
+
+.workout-hero {
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  margin-bottom: 20px;
+  position: relative; overflow: hidden;
+}
+.workout-hero.green-hero { background: linear-gradient(135deg, var(--green-d) 0%, #0f2a1a 100%); border: 1px solid var(--green-m); }
+.workout-hero.purple-hero { background: linear-gradient(135deg, var(--purple-d) 0%, #130f20 100%); border: 1px solid #5a4a88; }
+.workout-hero.blue-hero { background: linear-gradient(135deg, var(--blue-d) 0%, #0f1f30 100%); border: 1px solid #2a5a80; }
+.workout-hero.rest-hero { background: var(--surface); border: 1px solid var(--border); }
+
+.wh-day { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--text3); margin-bottom:6px; }
+.wh-title { font-family:'Fraunces',serif; font-size:28px; font-weight:600; margin-bottom:4px; }
+.wh-meta { font-size:13px; color:var(--text2); margin-bottom:16px; }
+.wh-tags { display:flex; gap:6px; flex-wrap:wrap; }
+.wh-tag {
+  font-size:11px; font-weight:500;
+  padding: 3px 10px; border-radius:20px;
+}
+.wh-tag.green { background: rgba(126,200,160,0.15); color:var(--green); border:1px solid rgba(126,200,160,0.2); }
+.wh-tag.purple { background: rgba(176,159,216,0.15); color:var(--purple); border:1px solid rgba(176,159,216,0.2); }
+.wh-tag.blue { background: rgba(122,184,232,0.15); color:var(--blue); border:1px solid rgba(122,184,232,0.2); }
+.wh-tag.amber { background: rgba(232,184,109,0.15); color:var(--amber); border:1px solid rgba(232,184,109,0.2); }
+
+/* PHASE BLOCK */
+.phase-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.phase-header {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.phase-name { font-size:12px; font-weight:600; color:var(--text2); display:flex; align-items:center; gap:6px; }
+.phase-dur { font-family:'DM Mono',monospace; font-size:11px; color:var(--text3); }
+
+/* EXERCISE ROWS */
+.exercise-item {
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  gap: 0 12px;
+  align-items: center;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.15s;
+  position: relative;
+}
+.exercise-item:last-child { border-bottom: none; }
+.exercise-item:hover { background: var(--surface2); }
+.exercise-item.ex-done { opacity: 0.5; }
+.exercise-item.ex-done .ex-name { text-decoration: line-through; }
+
+.ex-num {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  background: var(--surface3);
+  display: flex; align-items: center; justify-content: center;
+  font-family:'DM Mono',monospace; font-size:11px; color:var(--text3);
+  flex-shrink: 0;
+}
+.exercise-item.ex-done .ex-num { background: var(--green-d); color: var(--green); }
+.ex-name { font-size:13px; font-weight:500; margin-bottom:2px; }
+.ex-note { font-size:11px; color:var(--text2); line-height:1.4; }
+.ex-badge {
+  font-size:9px; font-weight:600; letter-spacing:0.04em;
+  padding:2px 7px; border-radius:6px;
+  background:rgba(232,184,109,0.15); color:var(--amber);
+  border:1px solid rgba(232,184,109,0.2);
+  white-space:nowrap; align-self:flex-start; margin-top:2px;
+}
+.ex-reps {
+  font-family:'DM Mono',monospace; font-size:12px; font-weight:500;
+  color:var(--green); white-space:nowrap; text-align:right;
+}
+.ex-reps.purple { color:var(--purple); }
+.ex-reps.blue { color:var(--blue); }
+.ex-check {
+  width:20px; height:20px; border-radius:50%;
+  border:1.5px solid var(--border2);
+  display:flex; align-items:center; justify-content:center;
+  font-size:10px; transition:all 0.15s;
+  flex-shrink:0; margin-left:8px;
+}
+.exercise-item.ex-done .ex-check { background:var(--green); border-color:var(--green); color:#000; }
+
+/* TIMER */
+.timer-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+.timer-label { font-size:11px; color:var(--text3); text-transform:uppercase; letter-spacing:0.12em; margin-bottom:8px; }
+.timer-display {
+  font-family:'Fraunces',serif;
+  font-size:64px; font-weight:600;
+  line-height:1; color:var(--text);
+  margin-bottom:4px;
+  letter-spacing:-2px;
+}
+.timer-display.running { color:var(--green); }
+.timer-display.warning { color:var(--amber); }
+.timer-exercise { font-size:13px; color:var(--text2); margin-bottom:20px; min-height:20px; }
+.timer-controls { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+.timer-btn {
+  padding:10px 22px; border-radius:30px; border:none;
+  font-family:'Instrument Sans',sans-serif; font-size:13px; font-weight:600;
+  cursor:pointer; transition:all 0.15s;
+}
+.btn-start { background:var(--green); color:#000; }
+.btn-start:hover { background:#9ddbb8; }
+.btn-pause { background:var(--surface3); color:var(--text); border:1px solid var(--border2); }
+.btn-pause:hover { background:var(--border); }
+.btn-reset { background:transparent; color:var(--text2); border:1px solid var(--border); }
+.btn-reset:hover { color:var(--text); }
+.timer-presets { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:14px; }
+.preset-btn {
+  font-family:'DM Mono',monospace; font-size:11px;
+  padding:5px 12px; border-radius:16px;
+  background:var(--surface3); border:1px solid var(--border2);
+  color:var(--text2); cursor:pointer; transition:all 0.15s;
+}
+.preset-btn:hover { color:var(--text); border-color:var(--green); }
+.preset-btn.active { background:var(--green-d); border-color:var(--green); color:var(--green); }
+
+/* PROGRESS BAR */
+.progress-wrap { background:var(--surface3); border-radius:4px; height:4px; margin-bottom:16px; overflow:hidden; }
+.progress-bar { height:100%; background:var(--green); border-radius:4px; transition:width 0.3s; }
+.progress-text { font-family:'DM Mono',monospace; font-size:10px; color:var(--text3); text-align:right; margin-top:4px; }
+
+/* YOUTUBE SECTION */
+.yt-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+.yt-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:14px;
+  text-decoration:none;
+  color:inherit;
+  transition:all 0.15s;
+  display:block;
+}
+.yt-card:hover { border-color:var(--rose); transform:translateY(-2px); }
+.yt-thumb {
+  width:100%; aspect-ratio:16/9;
+  background:var(--surface3);
+  border-radius:8px; margin-bottom:10px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:28px; position:relative; overflow:hidden;
+}
+.yt-play {
+  position:absolute; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(0,0,0,0.3);
+}
+.yt-play-btn {
+  width:40px; height:40px; border-radius:50%;
+  background:rgba(255,0,0,0.85);
+  display:flex; align-items:center; justify-content:center;
+  font-size:14px; transition:transform 0.15s;
+}
+.yt-card:hover .yt-play-btn { transform:scale(1.1); }
+.yt-ch { font-size:12px; font-weight:600; color:var(--text); margin-bottom:3px; }
+.yt-q { font-family:'DM Mono',monospace; font-size:10px; color:var(--text3); background:var(--surface2); padding:4px 8px; border-radius:6px; margin-top:6px; word-break:break-word; }
+
+/* EXERCISE VIDEO / IMAGE REFERENCE */
+.ex-ref-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+.ex-ref-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  overflow:hidden;
+}
+.ex-ref-img {
+  width:100%; aspect-ratio:4/3;
+  background:var(--surface3);
+  display:flex; align-items:center; justify-content:center;
+  font-size:36px;
+  position:relative;
+}
+.ex-ref-body { padding:10px 12px; }
+.ex-ref-name { font-size:12px; font-weight:600; margin-bottom:3px; }
+.ex-ref-tip { font-size:11px; color:var(--text2); line-height:1.4; }
+.ex-ref-mod {
+  display:inline-block; margin-top:5px;
+  font-size:9px; font-weight:600; letter-spacing:0.04em;
+  padding:2px 7px; border-radius:5px;
+  background:rgba(232,184,109,0.12); color:var(--amber);
+}
+
+/* COMPLETE BTN */
+.complete-btn {
+  width:100%; padding:16px;
+  background:var(--green); color:#000;
+  border:none; border-radius:var(--radius);
+  font-family:'Instrument Sans',sans-serif;
+  font-size:15px; font-weight:700;
+  cursor:pointer; transition:all 0.15s;
+  margin-bottom:16px;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.complete-btn:hover { background:#9ddbb8; transform:translateY(-1px); }
+.complete-btn:disabled { background:var(--green-d); color:var(--green); cursor:not-allowed; transform:none; }
+
+/* REST SCREEN */
+.rest-content { text-align:center; padding:40px 20px; }
+.rest-big { font-size:80px; margin-bottom:16px; }
+.rest-title { font-family:'Fraunces',serif; font-size:28px; font-weight:300; margin-bottom:8px; }
+.rest-sub { font-size:14px; color:var(--text2); line-height:1.6; max-width:320px; margin:0 auto 24px; }
+.rest-tip {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:16px 20px;
+  max-width:380px; margin:0 auto;
+  font-size:13px; color:var(--text2); line-height:1.6;
+  text-align:left;
+}
+.rest-tip-title { font-weight:600; color:var(--text); margin-bottom:6px; font-size:13px; }
+
+/* MODAL */
+.modal-overlay {
+  position:fixed; inset:0; z-index:500;
+  background:rgba(0,0,0,0.75);
+  backdrop-filter:blur(8px);
+  display:none; align-items:center; justify-content:center;
+  padding:20px;
+}
+.modal-overlay.open { display:flex; }
+.modal {
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:20px;
+  padding:28px;
+  max-width:480px; width:100%;
+  animation:modalIn 0.2s ease;
+}
+@keyframes modalIn { from { transform:scale(0.95) translateY(10px); opacity:0; } to { transform:scale(1) translateY(0); opacity:1; } }
+.modal-emoji { font-size:48px; margin-bottom:12px; text-align:center; }
+.modal-title { font-family:'Fraunces',serif; font-size:24px; text-align:center; margin-bottom:6px; }
+.modal-sub { font-size:13px; color:var(--text2); text-align:center; line-height:1.6; margin-bottom:20px; }
+.modal-btn {
+  width:100%; padding:13px;
+  background:var(--green); color:#000;
+  border:none; border-radius:12px;
+  font-size:14px; font-weight:700;
+  cursor:pointer; transition:all 0.15s;
+  font-family:'Instrument Sans',sans-serif;
+}
+.modal-btn:hover { background:#9ddbb8; }
+
+/* NUTRITION TAB */
+.nutrition-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.n-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:16px;
+}
+.n-card-title { font-size:12px; font-weight:600; margin-bottom:10px; display:flex; align-items:center; gap:6px; }
+.n-item { font-size:12px; color:var(--text2); padding:5px 0; border-bottom:1px solid var(--border); line-height:1.5; }
+.n-item:last-child { border-bottom:none; }
+.n-item strong { color:var(--text); }
+.n-item::before { content:'→ '; color:var(--text3); }
+.n-highlight {
+  background:linear-gradient(135deg,#1d3528,#1a2520);
+  border:1px solid var(--green-m);
+  border-radius:var(--radius);
+  padding:18px 20px; margin-bottom:16px;
+}
+.n-highlight-title { font-size:14px; font-weight:600; color:var(--green); margin-bottom:8px; }
+.n-highlight-text { font-size:13px; color:var(--text2); line-height:1.65; }
+
+/* BOTTOM NAV */
+.bottom-nav {
+  position:fixed; bottom:0; left:0; right:0; z-index:200;
+  background:rgba(13,13,13,0.95);
+  backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+  display:flex; justify-content:space-around; align-items:center;
+  padding:8px 0 max(8px, env(safe-area-inset-bottom));
+}
+.bnav-btn {
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  cursor:pointer; padding:6px 20px; border-radius:10px;
+  transition:all 0.15s; border:none; background:transparent;
+  color:var(--text3);
+}
+.bnav-btn.active { color:var(--green); }
+.bnav-btn:hover { color:var(--text); }
+.bnav-icon { font-size:20px; }
+.bnav-label { font-size:10px; font-weight:500; letter-spacing:0.04em; }
+
+/* RESPONSIVE */
+@media(max-width:500px) {
+  .week-strip { grid-template-columns:repeat(4,1fr); }
+  .yt-grid, .ex-ref-grid, .nutrition-grid { grid-template-columns:1fr; }
+  .stats-row { grid-template-columns:repeat(3,1fr); }
+  .timer-display { font-size:48px; }
+}
+
+/* ANIMATIONS */
+@keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+.anim { animation: fadeUp 0.3s ease forwards; }
+
+/* RING PROGRESS */
+.ring-wrap { position:relative; width:80px; height:80px; margin:0 auto 12px; }
+.ring-wrap svg { transform:rotate(-90deg); }
+.ring-bg { fill:none; stroke:var(--surface3); stroke-width:5; }
+.ring-fg { fill:none; stroke:var(--green); stroke-width:5; stroke-linecap:round; transition:stroke-dashoffset 0.5s ease; }
+.ring-text { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'DM Mono',monospace; font-size:13px; font-weight:500; }
+
+/* EXERCISE GIF POPUP MODAL */
+.ex-modal-overlay {
+  position:fixed; inset:0; z-index:600;
+  background:rgba(0,0,0,0.88);
+  backdrop-filter:blur(16px);
+  display:none; align-items:flex-end; justify-content:center;
+  padding:0;
+}
+.ex-modal-overlay.open { display:flex; }
+.ex-modal {
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:24px 24px 0 0;
+  width:100%; max-width:520px;
+  max-height:92vh;
+  overflow-y:auto;
+  animation:slideUp 0.3s cubic-bezier(.2,.8,.3,1);
+  padding-bottom:max(24px,env(safe-area-inset-bottom));
+}
+@keyframes slideUp { from { transform:translateY(100%); opacity:0.5; } to { transform:translateY(0); opacity:1; } }
+
+.ex-modal-handle {
+  width:36px; height:4px; border-radius:2px;
+  background:var(--border2); margin:12px auto 0;
+}
+.ex-modal-gif-wrap {
+  width:100%; aspect-ratio:4/3; max-height:280px;
+  background:var(--surface3);
+  display:flex; align-items:center; justify-content:center;
+  overflow:hidden; position:relative;
+  margin:16px 0 0;
+}
+.ex-modal-gif-wrap img {
+  width:100%; height:100%; object-fit:cover;
+  display:block;
+}
+.ex-modal-gif-fallback {
+  font-size:64px; text-align:center;
+}
+.ex-modal-gif-loading {
+  position:absolute; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--surface3);
+  font-size:13px; color:var(--text3);
+  flex-direction:column; gap:8px;
+}
+.ex-modal-body { padding:20px 20px 8px; }
+.ex-modal-name {
+  font-family:'Fraunces',serif; font-size:22px; font-weight:600;
+  margin-bottom:4px;
+}
+.ex-modal-reps {
+  font-family:'DM Mono',monospace; font-size:12px;
+  color:var(--green); margin-bottom:14px;
+}
+.ex-modal-reps.purple { color:var(--purple); }
+.ex-modal-reps.blue { color:var(--blue); }
+
+.ex-modal-section { margin-bottom:14px; }
+.ex-modal-section-title {
+  font-size:10px; font-weight:600; letter-spacing:0.14em;
+  text-transform:uppercase; color:var(--text3);
+  margin-bottom:6px;
+}
+.ex-modal-tip {
+  font-size:14px; color:var(--text2); line-height:1.65;
+  background:var(--surface2); border-radius:10px; padding:12px 14px;
+}
+.ex-modal-badges { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
+.ex-modal-badge {
+  font-size:11px; font-weight:600; letter-spacing:0.04em;
+  padding:4px 12px; border-radius:8px;
+}
+.badge-amber { background:rgba(232,184,109,0.15); color:var(--amber); border:1px solid rgba(232,184,109,0.2); }
+.badge-green { background:rgba(126,200,160,0.15); color:var(--green); border:1px solid rgba(126,200,160,0.2); }
+.badge-purple { background:rgba(176,159,216,0.15); color:var(--purple); border:1px solid rgba(176,159,216,0.2); }
+
+.ex-modal-steps { list-style:none; display:flex; flex-direction:column; gap:6px; }
+.ex-modal-steps li {
+  font-size:13px; color:var(--text2); line-height:1.5;
+  padding:8px 12px; background:var(--surface2); border-radius:8px;
+  display:flex; gap:10px; align-items:flex-start;
+}
+.step-num {
+  font-family:'DM Mono',monospace; font-size:10px; color:var(--text3);
+  background:var(--surface3); border-radius:5px;
+  padding:2px 6px; flex-shrink:0; margin-top:1px;
+}
+
+.ex-modal-actions { display:flex; gap:8px; padding:16px 20px 4px; }
+.ex-modal-timer-btn {
+  flex:1; padding:13px;
+  background:var(--green); color:#000;
+  border:none; border-radius:12px;
+  font-family:'Instrument Sans',sans-serif;
+  font-size:14px; font-weight:700;
+  cursor:pointer; transition:all 0.15s;
+}
+.ex-modal-timer-btn:hover { background:#9ddbb8; }
+.ex-modal-close-btn {
+  padding:13px 18px;
+  background:var(--surface3); color:var(--text2);
+  border:1px solid var(--border2); border-radius:12px;
+  font-family:'Instrument Sans',sans-serif;
+  font-size:14px; cursor:pointer; transition:all 0.15s;
+}
+.ex-modal-close-btn:hover { color:var(--text); }
+
+/* GIF thumbnail on exercise row */
+.ex-gif-thumb {
+  width:36px; height:36px; border-radius:8px;
+  object-fit:cover; flex-shrink:0;
+  background:var(--surface3);
+  border:1px solid var(--border2);
+}
+.ex-gif-thumb-wrap {
+  width:36px; height:36px; border-radius:8px;
+  background:var(--surface3); border:1px solid var(--border2);
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px; flex-shrink:0; cursor:pointer;
+  transition:border-color 0.15s;
+}
+.ex-gif-thumb-wrap:hover { border-color:var(--green); }
+.ex-gif-thumb-wrap img { width:100%; height:100%; object-fit:cover; border-radius:7px; }
+/* info icon overlay */
+.ex-info-btn {
+  position:absolute; top:8px; right:8px;
+  width:20px; height:20px; border-radius:50%;
+  background:rgba(0,0,0,0.6); border:1px solid var(--border2);
+  display:flex; align-items:center; justify-content:center;
+  font-size:10px; color:var(--text2); cursor:pointer;
+  transition:all 0.15s;
+}
+.ex-info-btn:hover { background:var(--green); color:#000; border-color:var(--green); }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="top-nav">
+  <div class="nav-logo">fit<span>girl</span> ✦</div>
+  <div class="nav-streak">🔥 <span class="streak-num" id="streakNum">0</span> day streak</div>
+</nav>
+
+<!-- SCREENS -->
+
+<!-- ===== HOME ===== -->
+<div class="screen active" id="screen-home">
+  <div class="home-hero">
+    <div class="hero-greeting">Hey, <em>let's move</em> 💚</div>
+    <p class="hero-sub">Your PCOS-friendly plan · Zero impact · 20–25 min · 4 days/week<br>Tap any day to start your workout.</p>
+  </div>
+
+  <div class="week-strip">
+    <div class="day-btn type-strength today" onclick="openWorkout('mon')">
+      <div class="d-name">Mon</div>
+      <span class="d-emoji">💪</span>
+      <div class="d-label">Strength + Core</div>
+      <div class="d-done">✓</div>
+    </div>
+    <div class="day-btn type-rest" onclick="openWorkout('tue')">
+      <div class="d-name">Tue</div>
+      <span class="d-emoji">🚶‍♀️</span>
+      <div class="d-label">Walk / Rest</div>
+      <div class="d-done">✓</div>
+    </div>
+    <div class="day-btn type-yoga" onclick="openWorkout('wed')">
+      <div class="d-name">Wed</div>
+      <span class="d-emoji">🧘‍♀️</span>
+      <div class="d-label">Yoga + Flex</div>
+      <div class="d-done">✓</div>
+    </div>
+    <div class="day-btn type-rest" onclick="openWorkout('thu')">
+      <div class="d-name">Thu</div>
+      <span class="d-emoji">😴</span>
+      <div class="d-label">Full Rest</div>
+      <div class="d-done">✓</div>
+    </div>
+    <div class="day-btn type-strength" onclick="openWorkout('fri')">
+      <div class="d-name">Fri</div>
+      <span class="d-emoji">💪</span>
+      <div class="d-label">Strength + Core</div>
+      <div class="d-done">✓</div>
+    </div>
+    <div class="day-btn type-pilates" onclick="openWorkout('sat')">
+      <div class="d-name">Sat</div>
+      <span class="d-emoji">🏋️‍♀️</span>
+      <div class="d-label">Pilates</div>
+      <div class="d-done">✓</div>
+    </div>
+    <div class="day-btn type-rest" onclick="openWorkout('sun')">
+      <div class="d-name">Sun</div>
+      <span class="d-emoji">☀️</span>
+      <div class="d-label">Rest</div>
+      <div class="d-done">✓</div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <span class="stat-num" id="statWorkouts">0</span>
+      <div class="stat-label">Workouts done</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num" id="statMins">0</span>
+      <div class="stat-label">Mins moved</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num" id="statWeek">0/4</span>
+      <div class="stat-label">This week</div>
+    </div>
+  </div>
+  <div style="max-width:700px;margin:0 auto;padding:0 20px 8px;text-align:right;">
+    <button onclick="confirmReset()" style="background:transparent;border:1px solid var(--border2);color:var(--text3);font-family:'Instrument Sans',sans-serif;font-size:12px;padding:6px 14px;border-radius:20px;cursor:pointer;transition:all 0.15s;" onmouseover="this.style.color='var(--rose)';this.style.borderColor='var(--rose)'" onmouseout="this.style.color='var(--text3)';this.style.borderColor='var(--border2)'">↺ Reset progress</button>
+  </div>
+
+  <div class="sec-title">About your plan</div>
+  <div class="pcos-card">
+    <div class="pcos-inner">
+      <div class="pcos-icon">🌸</div>
+      <div>
+        <div class="pcos-title">Built around your PCOS</div>
+        <div class="pcos-text">No intense HIIT — it spikes cortisol and worsens PCOS. This plan mixes <strong style="color:var(--text)">strength + low-impact cardio</strong> for insulin resistance, hormones, hair health & fat loss. Every workout directly helps your body heal. Consistency beats intensity.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== WORKOUT (dynamic) ===== -->
+<div class="screen" id="screen-workout">
+  <div class="workout-screen" id="workoutContent"></div>
+</div>
+
+<!-- ===== NUTRITION ===== -->
+<div class="screen" id="screen-nutrition">
+  <div class="workout-screen">
+    <div class="wh-title" style="font-family:'Fraunces',serif; font-size:26px; font-weight:600; margin-bottom:4px;">Nutrition Guide 🥚</div>
+    <p style="font-size:13px; color:var(--text2); margin-bottom:24px;">Fuel your PCOS recovery — every meal counts</p>
+
+    <div class="n-highlight">
+      <div class="n-highlight-title">🌸 #1 Rule for PCOS</div>
+      <div class="n-highlight-text"><strong style="color:var(--text)">Protein at every meal, especially breakfast.</strong> This stabilises insulin (the root of PCOS issues). Low insulin spike = less hair loss, better hormones, easier fat loss. You're already doing this right with eggs + curd. 🙌</div>
+    </div>
+
+    <div class="sec-title" style="padding:0; margin-bottom:12px;">Your Protein Sources</div>
+    <div class="phase-block" style="margin-bottom:16px;">
+      <div style="padding:4px 0;">
+        <div class="exercise-item" style="cursor:default; grid-template-columns:40px 1fr auto;">
+          <div style="font-size:24px;">🥚</div>
+          <div><div class="ex-name">Whole Eggs (2–3/day)</div><div class="ex-note">Don't skip yolk — choline supports hormone production</div></div>
+          <div class="ex-reps">~18–21g</div>
+        </div>
+        <div class="exercise-item" style="cursor:default; grid-template-columns:40px 1fr auto;">
+          <div style="font-size:24px;">🍶</div>
+          <div><div class="ex-name">Curd / Greek Yogurt</div><div class="ex-note">Gut health = hormone health — have daily</div></div>
+          <div class="ex-reps">~10g/cup</div>
+        </div>
+        <div class="exercise-item" style="cursor:default; grid-template-columns:40px 1fr auto;">
+          <div style="font-size:24px;">🫘</div>
+          <div><div class="ex-name">Dal / Lentils</div><div class="ex-note">Pair with rice for complete amino acids</div></div>
+          <div class="ex-reps">~9g/bowl</div>
+        </div>
+        <div class="exercise-item" style="cursor:default; grid-template-columns:40px 1fr auto;">
+          <div style="font-size:24px;">🧀</div>
+          <div><div class="ex-name">Paneer (100g)</div><div class="ex-note">Easy to add to meals, high satiety</div></div>
+          <div class="ex-reps">~18g</div>
+        </div>
+        <div class="exercise-item" style="cursor:default; grid-template-columns:40px 1fr auto;">
+          <div style="font-size:24px;">🥤</div>
+          <div><div class="ex-name">Whey Protein (later)</div><div class="ex-note">Add when comfortable — great for post-workout recovery</div></div>
+          <div class="ex-reps">~25g/scoop</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nutrition-grid" style="margin-bottom:20px;">
+      <div class="n-card">
+        <div class="n-card-title">✅ Prioritise</div>
+        <div class="n-item"><strong>Protein at every meal</strong> (especially breakfast)</div>
+        <div class="n-item"><strong>Whole grains</strong> — roti over maida, brown rice</div>
+        <div class="n-item"><strong>Healthy fats</strong> — ghee, nuts, seeds</div>
+        <div class="n-item"><strong>Veggies</strong> at lunch + dinner</div>
+        <div class="n-item"><strong>2+ litres water</strong> daily</div>
+      </div>
+      <div class="n-card">
+        <div class="n-card-title">⚠️ Reduce for PCOS</div>
+        <div class="n-item"><strong>Sugar & sweet drinks</strong> — spikes insulin fast</div>
+        <div class="n-item"><strong>White bread, biscuits</strong> — refined carbs</div>
+        <div class="n-item"><strong>Skipping meals</strong> — worsens insulin resistance</div>
+        <div class="n-item"><strong>Excessive dairy</strong> — moderation is fine</div>
+        <div class="n-item"><strong>Processed snacks</strong> — seed crackers instead</div>
+      </div>
+    </div>
+
+    <div class="sec-title" style="padding:0; margin-bottom:12px;">Sample Day</div>
+    <div class="phase-block">
+      <div class="exercise-item" style="cursor:default; grid-template-columns:50px 1fr;">
+        <div style="font-family:'DM Mono',monospace; font-size:10px; color:var(--text3);">7am</div>
+        <div><div class="ex-name">Breakfast</div><div class="ex-note">2–3 eggs scrambled + 1 cup curd + handful nuts</div></div>
+      </div>
+      <div class="exercise-item" style="cursor:default; grid-template-columns:50px 1fr;">
+        <div style="font-family:'DM Mono',monospace; font-size:10px; color:var(--text3);">10am</div>
+        <div><div class="ex-name">Snack</div><div class="ex-note">Fruit + handful almonds / roasted chana</div></div>
+      </div>
+      <div class="exercise-item" style="cursor:default; grid-template-columns:50px 1fr;">
+        <div style="font-family:'DM Mono',monospace; font-size:10px; color:var(--text3);">1pm</div>
+        <div><div class="ex-name">Lunch</div><div class="ex-note">Dal + roti/rice + sabji + small salad</div></div>
+      </div>
+      <div class="exercise-item" style="cursor:default; grid-template-columns:50px 1fr;">
+        <div style="font-family:'DM Mono',monospace; font-size:10px; color:var(--text3);">4pm</div>
+        <div><div class="ex-name">Pre-workout snack</div><div class="ex-note">Banana or dates + water</div></div>
+      </div>
+      <div class="exercise-item" style="cursor:default; grid-template-columns:50px 1fr;">
+        <div style="font-family:'DM Mono',monospace; font-size:10px; color:var(--text3);">7pm</div>
+        <div><div class="ex-name">Dinner</div><div class="ex-note">Paneer sabji / egg curry + roti + curd</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EXERCISE GIF MODAL -->
+<div class="ex-modal-overlay" id="exModal" onclick="closeExModal(event)">
+  <div class="ex-modal" id="exModalInner">
+    <div class="ex-modal-handle"></div>
+    <div class="ex-modal-gif-wrap" id="exModalGifWrap">
+      <div class="ex-modal-gif-loading" id="exModalLoading">
+        <span style="font-size:28px;">⏳</span>
+        <span>Loading GIF...</span>
+      </div>
+    </div>
+    <div class="ex-modal-body">
+      <div class="ex-modal-name" id="exModalName">Exercise</div>
+      <div class="ex-modal-reps" id="exModalReps">· reps</div>
+      <div class="ex-modal-badges" id="exModalBadges"></div>
+      <div class="ex-modal-section">
+        <div class="ex-modal-section-title">💡 Form Tip</div>
+        <div class="ex-modal-tip" id="exModalTip"></div>
+      </div>
+      <div class="ex-modal-section">
+        <div class="ex-modal-section-title">📋 How To Do It</div>
+        <ul class="ex-modal-steps" id="exModalSteps"></ul>
+      </div>
+    </div>
+    <div class="ex-modal-actions">
+      <button class="ex-modal-timer-btn" id="exModalTimerBtn" onclick="startTimerFromModal()">⏱ Start Timer</button>
+      <button class="ex-modal-close-btn" onclick="closeExModalDirect()">Done ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="bnav-btn active" id="bnav-home" onclick="showScreen('home')">
+    <span class="bnav-icon">🏠</span>
+    <span class="bnav-label">Home</span>
+  </button>
+  <button class="bnav-btn" id="bnav-workout" onclick="showScreen('workout')" style="display:none;">
+    <span class="bnav-icon">⚡</span>
+    <span class="bnav-label">Workout</span>
+  </button>
+  <button class="bnav-btn" id="bnav-nutrition" onclick="showScreen('nutrition')">
+    <span class="bnav-icon">🥗</span>
+    <span class="bnav-label">Nutrition</span>
+  </button>
+</nav>
+
+<!-- COMPLETE MODAL -->
+<div class="modal-overlay" id="completeModal">
+  <div class="modal">
+    <div class="modal-emoji" id="modalEmoji">🎉</div>
+    <div class="modal-title" id="modalTitle">Workout Done!</div>
+    <div class="modal-sub" id="modalSub">Amazing work. Every session is building a stronger, healthier you. 💚</div>
+    <button class="modal-btn" onclick="closeModal()">Back to Home ✓</button>
+  </div>
+</div>
+
+<script>
+// ---- DATA ----
+const workouts = {
+  mon: {
+    type: 'strength', label: 'Monday', heroClass: 'green-hero',
+    title: 'Strength + Core', meta: '20–25 min · Bodyweight · No equipment',
+    tags: [{t:'💚 Zero Impact',c:'green'},{t:'🦴 Wrist-Safe',c:'amber'},{t:'💪 2 Rounds',c:'green'}],
+    youtube: [
+      { ch: 'Sydney Cummings', q: 'Sydney Cummings beginner strength workout', emoji: '💪', tip: 'Beginner bodyweight strength' },
+      { ch: 'Move With Nicole', q: 'Move With Nicole beginner workout no equipment', emoji: '🏋️', tip: 'Low impact beginner' },
+    ],
+    warmup: ['Neck rolls (slow) · 30 sec', 'Shoulder circles · 30 sec', 'Hip circles · 30 sec', 'Ankle rotations · 30 sec', 'March in place · 1 min'],
+    exercises: [
+      { name: 'Wall Push-Ups', note: 'Hands on wall, feet back — protects wrists fully', reps: '10–12 reps', badge: 'WRIST SAFE', emoji: '🤸', tip: 'Keep body straight like a plank. Don\'t let hips sag.', time: 40 },
+      { name: 'Glute Bridges', note: 'Lie on back, knees bent, push hips up — squeeze at top', reps: '15 reps', badge: '', emoji: '🍑', tip: 'Squeeze glutes hard at top. Hold 1 second each rep.', time: 45 },
+      { name: 'Bodyweight Squats', note: 'Feet shoulder-width, toes slightly out, chest up', reps: '12 reps', badge: '', emoji: '🦵', tip: 'Push knees out over toes. Lower like sitting into a chair.', time: 40 },
+      { name: 'Standing Side Leg Raises', note: 'Hold wall for balance — hips & outer thighs', reps: '10 each side', badge: 'BALANCE AID', emoji: '🦶', tip: 'Keep hips square. Lift with control, lower slowly.', time: 50 },
+      { name: 'Dead Bug', note: 'Lie on back, arms up, extend opposite arm + leg slowly', reps: '8 each side', badge: '', emoji: '🐛', tip: 'Press lower back into floor throughout. Breathe out as you extend.', time: 60 },
+      { name: 'Modified Plank (on knees)', note: 'Knees down, forearms on floor — no wrist strain', reps: '20–30 sec', badge: 'WRIST SAFE', emoji: '🏔️', tip: 'Hips level — not too high, not sagging. Breathe normally.', time: 30 },
+      { name: 'Bird Dog', note: 'On all fours, extend opposite arm + leg — hold 2 sec', reps: '8 each side', badge: '', emoji: '🐦', tip: 'Move slowly. Think about balance and control over speed.', time: 60 },
+      { name: 'Calf Raises', note: 'Hold wall for balance — strengthens feet/ankles gently', reps: '15 reps', badge: 'ANKLE CARE', emoji: '👠', tip: 'Go up on tiptoes slowly, lower even more slowly (3 sec down).', time: 40 },
+    ],
+    cooldown: ['Child\'s pose · 30 sec', 'Seated forward fold · 30 sec', 'Lying hip stretch (figure 4) · 30 sec each', 'Deep belly breaths × 5'],
+    mins: 25
+  },
+  tue: { type: 'rest', label: 'Tuesday', title: 'Walk or Rest', meta: 'Active recovery day', rest: true,
+    restEmoji: '🚶‍♀️', restTip: 'If you feel good, a 15–20 min gentle walk is perfect. It improves insulin sensitivity (huge for PCOS) without stressing your body. If you\'re tired — rest fully. Both are correct choices.' },
+  wed: {
+    type: 'yoga', label: 'Wednesday', heroClass: 'purple-hero',
+    title: 'Yoga + Flexibility', meta: '20 min · Mat workout · Deep stretching',
+    tags: [{t:'🧘 Gentle',c:'purple'},{t:'🌸 PCOS ✨',c:'purple'},{t:'🦵 Mobility',c:'amber'}],
+    youtube: [
+      { ch: 'Yoga With Adriene', q: 'Yoga With Adriene PCOS yoga for beginners', emoji: '🧘', tip: 'PCOS specific — highly recommended!' },
+      { ch: 'Boho Beautiful', q: 'Boho Beautiful beginner yoga flow', emoji: '🌸', tip: 'Calming yoga + Pilates fusion' },
+    ],
+    warmup: ['Cat-cow stretch × 8 rounds', 'Seated neck stretch · 30 sec each side', 'Wrist circles (gentle) · 30 sec'],
+    exercises: [
+      { name: 'Cat-Cow Flow', note: 'On all fours — arch and round your spine with breath', reps: '10 rounds', badge: '', emoji: '🐈', tip: 'Breathe in as you arch (cow), breathe out as you round (cat). Let the breath lead.', time: 60, color: 'purple' },
+      { name: 'Child\'s Pose', note: 'Arms stretched forward or by sides — breathe deeply', reps: '45 sec', badge: '', emoji: '🙇', tip: 'Walk hands further for a deeper stretch. Let your forehead rest heavy.', time: 45, color: 'purple' },
+      { name: 'Downward Dog (modified)', note: 'Bend knees if needed — fists on floor if wrists sensitive', reps: '30 sec', badge: 'WRIST SAFE', emoji: '🐕', tip: 'Use fists instead of flat palms to reduce wrist pressure. Pedal your heels.', time: 30, color: 'purple' },
+      { name: 'Low Lunge — Both Sides', note: 'Back knee on floor — deep hip flexor + glute stretch', reps: '30 sec each', badge: '', emoji: '🦵', tip: 'Sink hips low. Keep front knee over ankle. Feel the front of back hip opening.', time: 60, color: 'purple' },
+      { name: 'Seated Forward Fold', note: 'Legs out, reach as far as comfortable — hamstrings', reps: '45 sec', badge: '', emoji: '🧘', tip: 'Hinge from hips, not waist. Use a towel around feet if you can\'t reach.', time: 45, color: 'purple' },
+      { name: 'Supine Twist — Both Sides', note: 'Lie on back, drop knees to each side — releases lower back', reps: '30 sec each', badge: '', emoji: '🌀', tip: 'Keep shoulders flat on the ground. Breathe into the twist.', time: 60, color: 'purple' },
+      { name: 'Legs Up The Wall (Viparita)', note: 'Lie near wall, legs straight up — amazing for PCOS circulation', reps: '2–3 min', badge: '🌸 PCOS', emoji: '🦵', tip: 'This pose reduces cortisol, improves blood flow to ovaries. Do this every session!', time: 180, color: 'purple' },
+    ],
+    cooldown: ['Seated meditation · 1 min', 'Gratitude breath × 3 deep breaths', 'Shake out hands and feet gently'],
+    mins: 20
+  },
+  thu: { type: 'rest', label: 'Thursday', title: 'Full Rest Day', meta: 'Recovery is part of the plan', rest: true,
+    restEmoji: '😴', restTip: 'Rest days are when your body actually gets stronger. Muscles repair and grow on rest days. Skipping rest = less results. Eat well, sleep 7–8 hrs, and come back stronger tomorrow.' },
+  fri: {
+    type: 'strength', label: 'Friday', heroClass: 'green-hero',
+    title: 'Strength + Core', meta: '20–25 min · Second session of the week',
+    tags: [{t:'💚 Zero Impact',c:'green'},{t:'🦴 Wrist-Safe',c:'amber'},{t:'🔁 Round 2!',c:'green'}],
+    youtube: [
+      { ch: 'Sydney Cummings', q: 'Sydney Cummings beginner full body strength', emoji: '💪', tip: 'Full body beginner strength' },
+      { ch: 'Heather Robertson', q: 'Heather Robertson beginner low impact workout', emoji: '🏃', tip: 'Low impact options, easy to follow' },
+    ],
+    warmup: ['Neck rolls (slow) · 30 sec', 'Shoulder circles · 30 sec', 'Hip circles · 30 sec', 'Ankle rotations · 30 sec', 'March in place · 1 min'],
+    exercises: [
+      { name: 'Wall Push-Ups', note: 'Same as Monday — try to feel stronger than before!', reps: '12 reps', badge: 'WRIST SAFE', emoji: '🤸', tip: 'You did this Monday. Notice if it feels easier — it should!', time: 40 },
+      { name: 'Glute Bridges', note: 'Squeeze at top — try holding for 2 seconds this time', reps: '15 reps', badge: '', emoji: '🍑', tip: 'Progress from Monday: add a 2-second hold at the top.', time: 50 },
+      { name: 'Bodyweight Squats', note: 'Focus on depth — go a little lower than Monday if you can', reps: '15 reps', badge: '', emoji: '🦵', tip: 'Try 3 reps more than Monday. You\'re getting stronger.', time: 45 },
+      { name: 'Standing Side Leg Raises', note: 'Try without holding wall on easier side if confident', reps: '12 each side', badge: '', emoji: '🦶', tip: 'Challenge: try 5 reps without the wall on your stronger side.', time: 55 },
+      { name: 'Dead Bug', note: 'Slow and controlled — quality over quantity', reps: '10 each side', badge: '', emoji: '🐛', tip: '2 more reps than Monday. Keep back pressed into floor.', time: 70 },
+      { name: 'Modified Plank (on knees)', note: 'Push for 30 seconds — you did it Monday, you can do it!', reps: '30 sec', badge: 'WRIST SAFE', emoji: '🏔️', tip: 'Target 30 full seconds. If you hit it, amazing. If not, that\'s okay too.', time: 30 },
+      { name: 'Bird Dog', note: 'Slower movement — really feel the balance', reps: '10 each side', badge: '', emoji: '🐦', tip: '2 more reps. Try pausing for 3 seconds at full extension.', time: 70 },
+      { name: 'Calf Raises', note: '3 sec up, 3 sec down — slow is harder!', reps: '15 reps', badge: 'ANKLE CARE', emoji: '👠', tip: 'Slow tempo = more strength gain. 3 seconds up, 3 seconds down.', time: 50 },
+    ],
+    cooldown: ['Child\'s pose · 30 sec', 'Seated forward fold · 30 sec', 'Lying hip stretch (figure 4) · 30 sec each', 'Deep belly breaths × 5'],
+    mins: 25
+  },
+  sat: {
+    type: 'pilates', label: 'Saturday', heroClass: 'blue-hero',
+    title: 'Pilates — Low Impact Toning', meta: '20 min · Core + posture + lean muscle',
+    tags: [{t:'💙 Pilates',c:'blue'},{t:'🎯 Core Focus',c:'blue'},{t:'🌿 No Jumping',c:'green'}],
+    youtube: [
+      { ch: 'Move With Nicole', q: 'Move With Nicole beginner pilates full body', emoji: '🏋️', tip: 'Best beginner Pilates on YouTube' },
+      { ch: 'Boho Beautiful', q: 'Boho Beautiful pilates core beginner', emoji: '🌸', tip: 'Pilates + mindfulness fusion' },
+    ],
+    warmup: ['Pelvic tilts lying down × 10', 'Knee-to-chest stretch · 30 sec each', 'Ankle circles · 30 sec'],
+    exercises: [
+      { name: 'Pilates Hundred (modified)', note: 'Lie on back, legs tabletop, pump arms × 100 counts', reps: '50 counts', badge: '', emoji: '💯', tip: 'Keep chin slightly tucked. Pump arms in small, controlled movements. Breathe in for 5 pumps, out for 5.', time: 60, color: 'blue' },
+      { name: 'Single Leg Stretch', note: 'Pull one knee in, extend other leg — alternate smoothly', reps: '10 each side', badge: '', emoji: '🦵', tip: 'Keep lower back pressing into mat. The further out you extend, the harder it is. Start with a bent extended leg.', time: 50, color: 'blue' },
+      { name: 'Clamshells', note: 'Side lying, knees bent, open top knee like a clam shell', reps: '15 each side', badge: '', emoji: '🐚', tip: 'Keep feet together throughout. Rotate from hip, not lower back. Feel the outer glute burning.', time: 50, color: 'blue' },
+      { name: 'Side-Lying Leg Lifts', note: 'Lift top leg with control — outer hip + thigh', reps: '12 each side', badge: '', emoji: '🦵', tip: 'Point toes slightly down. Lift to hip height only — quality over height.', time: 50, color: 'blue' },
+      { name: 'Pelvic Curl / Bridge Hold', note: 'Slow bridge — hold 3 sec at top, lower vertebra by vertebra', reps: '10 reps', badge: '', emoji: '🌉', tip: 'Peel your spine off the mat one vertebra at a time going up, and back down. This is key Pilates movement.', time: 60, color: 'blue' },
+      { name: 'Swimming (prone)', note: 'Lie face down, flutter opposite arm + leg — back strength', reps: '20 sec', badge: '', emoji: '🏊', tip: 'Keep movements small and controlled. Engage your core to protect your lower back.', time: 20, color: 'blue' },
+    ],
+    cooldown: ['Seated spine stretch · 30 sec', 'Mermaid stretch each side · 30 sec', 'Chest opener · 30 sec', 'Savasana · 1 min'],
+    mins: 20
+  },
+  sun: { type: 'rest', label: 'Sunday', title: 'Rest + Reflect', meta: 'Weekly reset', rest: true,
+    restEmoji: '☀️', restTip: 'You made it through the week! Gentle stretching is always welcome on Sundays. Reflect on how you felt, what felt hard, what\'s getting easier. Next week, you go again. 💚' }
+};
+
+// ---- EXERCISE GIF + STEPS DATA ----
+// Using Giphy public GIFs and other free sources for exercise demonstrations
+const exerciseMedia = {
+  'Wall Push-Ups': {
+    gif: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcDl6NWxhNzZjeW96NWlhMzVhbWxzcW50aTF3NWhjNWJsM3l0Z3hoYyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3o7btWDpJolOJymHtm/giphy.gif',
+    steps: ['Stand arm\'s length from a wall', 'Place palms flat on wall at shoulder height', 'Keep body in straight line — don\'t let hips sag', 'Bend elbows to bring chest toward wall', 'Push back to start — that\'s 1 rep']
+  },
+  'Glute Bridges': {
+    gif: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNXcyMW5xdHkxcHBha3pjZnZzcjlhMHdsMWVnaW55cXFrd3ZqbGhmYSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/l0ExncehJzexFpRHq/giphy.gif',
+    steps: ['Lie on back, knees bent, feet flat, hip-width apart', 'Arms by your sides on the floor', 'Press through heels, lift hips toward ceiling', 'Squeeze your glutes hard at the top — hold 1 sec', 'Lower hips slowly back down — that\'s 1 rep']
+  },
+  'Bodyweight Squats': {
+    gif: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExaXJkM2o5c2N6Y3V0dGMwbzloNHdtM3VnZzFkdTI5dGZjbzFpc2VrNSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/l3q2K5jinAlChoCLS/giphy.gif',
+    steps: ['Feet shoulder-width apart, toes slightly outward', 'Chest up, core braced, arms in front for balance', 'Sit back and down as if into a chair behind you', 'Lower until thighs are parallel to floor (or as low as comfy)', 'Drive through heels to stand back up']
+  },
+  'Standing Side Leg Raises': {
+    gif: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNnowYnZhMDh4OGpnMHJhaTdzZjFpYzFhMWgzNmMzYmRhYXFia25hNiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/26BRv0ThflsHCqDrG/giphy.gif',
+    steps: ['Stand tall next to a wall, light hand touch for balance', 'Keep hips square — don\'t tilt your body sideways', 'Slowly lift one leg out to the side — no higher than hip', 'Hold for a moment at the top', 'Lower slowly with control — that\'s 1 rep']
+  },
+  'Dead Bug': {
+    gif: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMTJkM3RhcXozcGNydG5rNmgwOGloYTNsZGM4OG9sMGpsd2V6YmRwbyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3oKIPrc2ngFZ6BTyww/giphy.gif',
+    steps: ['Lie on back, press lower back INTO the floor (key!)', 'Arms straight up toward ceiling, knees bent at 90°', 'Breathe OUT as you slowly extend opposite arm + leg', 'Keep lower back pressed down the whole time', 'Return to start and alternate sides — that\'s 1 rep each']
+  },
+  'Modified Plank (on knees)': {
+    gif: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZjM0bTU1Z3MwdWVyNDhsOXg0dndnenI4ZmlpNDJ3azdrZnpseTcyayZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/26xBwdIuRJiAIqHIA/giphy.gif',
+    steps: ['Start on knees, drop down onto forearms (NOT palms)', 'Elbows directly under shoulders', 'Hips level — not too high, not sagging down', 'Squeeze abs and glutes the whole time', 'Breathe normally — don\'t hold your breath!']
+  },
+  'Bird Dog': {
+    gif: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExaHRhbXl0dGRhcm90eTJibm1leHcyYmlhZzd6aTMyd3ppNmRseHN6dSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/l0IynvPneUpb7gu9W/giphy.gif',
+    steps: ['Start on all fours — wrists under shoulders, knees under hips', 'Brace your core so hips stay level', 'Slowly extend right arm forward + left leg back at same time', 'Hold for 2 seconds — keep hips from rotating', 'Return slowly and switch sides — that\'s 1 rep each']
+  },
+  'Calf Raises': {
+    gif: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNXlvcGhiZzB4b3V5YXozeGdtdHFpdG55eWIxNzJpZzVtZ3RhcW44dSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/26BRDfJhDCIGEfh7a/giphy.gif',
+    steps: ['Stand near wall with fingertips touching for balance only', 'Feet hip-width apart, toes forward', 'Slowly rise onto tiptoes over 2–3 seconds', 'Hold at top for 1 second', 'Lower heels slowly over 3 seconds — this is the key!']
+  },
+  'Cat-Cow Flow': {
+    gif: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExenFxcDExaGh3NzRycjEweHFlb2Zid2trMDF1bXFhejMzMHBhM3M1dCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/l0MYt5jPR6QX5pnqM/giphy.gif',
+    steps: ['Start on all fours — wrists under shoulders, knees under hips', 'COW: Inhale — drop belly, lift head and tailbone up', 'CAT: Exhale — round spine to ceiling, tuck chin and pelvis', 'Move fluidly with your breath — don\'t rush', 'Do 8–10 slow, full breaths']
+  },
+  'Child\'s Pose': {
+    gif: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcmVmdHd4dXFpZThlN3RubHV6NWE5YW53YTM5dGpxMHdkNXhvMzZuaCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3oKIP9M5hm5YxABeDa/giphy.gif',
+    steps: ['Kneel on floor, big toes touching, knees wide or together', 'Sit back toward your heels', 'Fold forward, walk arms out in front of you', 'Rest forehead on floor or folded hands', 'Breathe deeply into your back — hold and melt for 45 sec']
+  },
+  'Downward Dog (modified)': {
+    gif: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbWVtaWZzMjdmeXQ1Z2lqdGN2dXFuaHhucXJhMjZod2h2dXlwcnprZyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/26BRBupxuRJCHCNDa/giphy.gif',
+    steps: ['From all fours, tuck toes and lift hips up and back', 'Use FISTS instead of flat palms (wrist protection!)', 'Bend knees generously — that\'s totally fine for beginners', 'Push floor away, lengthen your spine', 'Pedal your heels alternately to stretch calves']
+  },
+  'Low Lunge — Both Sides': {
+    gif: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNzhibzNsNGF6OHBvYnE5bjVtaTBiYThvcDZzMGl5NXF6aW5uaXBpayZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3oKIPjHCmuXqdVvak4/giphy.gif',
+    steps: ['Step right foot forward between hands — back knee on floor', 'Shift hips forward and down toward the floor', 'Keep front knee directly over ankle — not past toes', 'Feel the stretch in the front of your back hip', 'Hold 30 sec, then switch legs']
+  },
+  'Seated Forward Fold': {
+    gif: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHV2aWlwYzJteHlrenEzaWxnMnUzaHV4cnBwYXBlY3FnczhkdmprdSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/26BRrSvJAkhDQGbyE/giphy.gif',
+    steps: ['Sit with both legs extended straight out in front', 'Flex feet so toes point up toward you', 'Inhale to sit tall, exhale to hinge forward from HIPS (not waist)', 'Reach hands toward feet or shins — wherever is comfortable', 'Hold 45 sec — breathe and relax deeper each exhale']
+  },
+  'Supine Twist — Both Sides': {
+    gif: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOGRtcmp4dXZzbDRlbGlhY2s5M3J3anI2aDdueXRneWpsMThsMmd5YSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3oKIPn9CjAjeQiHXm0/giphy.gif',
+    steps: ['Lie on back, arms out to sides in a T shape', 'Bring knees to chest, then drop both knees to one side', 'Turn head to opposite direction for counter-twist', 'Keep shoulders flat on floor the whole time', 'Hold 30 sec, then switch sides slowly']
+  },
+  'Legs Up The Wall (Viparita)': {
+    gif: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExanMzNWhkb3NlcWJ5N3ZoOGExMm16enp4dWNkbWJhaW5saGV2bDNieSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3oKIPqa2h7OalMJDrc/giphy.gif',
+    steps: ['Sit sideways next to a wall, close as possible', 'Swing legs up the wall as you lower back to floor', 'Legs rest straight up against wall (or slightly bent)', 'Arms by sides, palms up — completely relax', 'Stay 2–3 minutes — this directly helps PCOS circulation! 🌸']
+  },
+  'Pilates Hundred (modified)': {
+    gif: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExN3NqNThlaGVrc2ZxaXVvdGlrODd5cDB6aTZhczVmZjlhMzN5b2RyMCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3oKIPcf5xLVnBVrUFO/giphy.gif',
+    steps: ['Lie on back, bring knees to tabletop (90° angle)', 'Lift head and shoulders slightly off floor', 'Arms extended by sides, hovering above floor', 'Pump arms up and down in small movements', 'Breathe in for 5 pumps, out for 5 pumps — that\'s 10 counts']
+  },
+  'Single Leg Stretch': {
+    gif: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExeGVlbm10aGp0NGw1ZWtzaGxsdm5ta3ZzeWpyZXliNjFiM21yeTZkZSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/26xBwdIuRJiAIqHIA/giphy.gif',
+    steps: ['Lie on back, lift head and shoulders slightly', 'Pull right knee toward chest, extend left leg out', 'Switch legs in a smooth alternating motion', 'Keep lower back pressed to mat throughout', 'The further out you extend, the harder — start bent']
+  },
+  'Clamshells': {
+    gif: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExaWlhNnc3bGFuMnh6cDl1ODQ1cXNkemhpeDVhMzdoNm01dmpteWN6NiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3ohzdIuqJoo8QdKlnW/giphy.gif',
+    steps: ['Lie on side, hips stacked, knees bent at 45°', 'Keep feet together — they stay touching the whole time', 'Rotate top knee open toward ceiling like a clamshell opening', 'Don\'t let your pelvis rock backward!', 'Slowly lower — feel the burn in outer glute — 15 reps each side']
+  },
+  'Side-Lying Leg Lifts': {
+    gif: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbno3cXU3d25sMnFjMW93Z2dxZ3c3M2c2dGI1dnJocGpicHZicXVpNCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/26BRv0ThflsHCqDrG/giphy.gif',
+    steps: ['Lie on side, body in straight line', 'Rest head on bottom arm or hand', 'Point top foot slightly downward (external rotation)', 'Lift top leg to hip height — no higher needed', 'Lower slowly with control — don\'t let it drop!']
+  },
+  'Pelvic Curl / Bridge Hold': {
+    gif: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNXcyMW5xdHkxcHBha3pjZnZzcjlhMHdsMWVnaW55cXFrd3ZqbGhmYSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/l0ExncehJzexFpRHq/giphy.gif',
+    steps: ['Lie on back, feet hip-width apart, knees bent', 'Inhale to prepare — feel your spine long', 'Exhale and peel spine off mat starting from tailbone', 'Go one vertebra at a time up to your shoulder blades', 'Hold 3 sec at top — lower back down one vertebra at a time']
+  },
+  'Swimming (prone)': {
+    gif: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExODZwNnQxNHMzdHBhYWF3Y2Q3NHRlNWgxZXVhMHMxemlhZ3c2dmducSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3oKIPrc2ngFZ6BTyww/giphy.gif',
+    steps: ['Lie face down on mat, arms extended in front of you', 'Engage core — lift belly slightly off mat', 'Lift opposite arm and leg simultaneously a few inches', 'Flutter them in small, alternating movements', 'Keep movements small and controlled — not big swings']
+  }
+};
+
+// Fallback emoji when GIF fails to load
+const exerciseFallbackEmoji = {
+  'Wall Push-Ups': '🤸', 'Glute Bridges': '🍑', 'Bodyweight Squats': '🦵',
+  'Standing Side Leg Raises': '🦶', 'Dead Bug': '🐛', 'Modified Plank (on knees)': '🏔️',
+  'Bird Dog': '🐦', 'Calf Raises': '👠', 'Cat-Cow Flow': '🐈', "Child's Pose": '🙇',
+  'Downward Dog (modified)': '🐕', 'Low Lunge — Both Sides': '🦵',
+  'Seated Forward Fold': '🧘', 'Supine Twist — Both Sides': '🌀',
+  'Legs Up The Wall (Viparita)': '🦵', 'Pilates Hundred (modified)': '💯',
+  'Single Leg Stretch': '🦵', 'Clamshells': '🐚', 'Side-Lying Leg Lifts': '🦵',
+  'Pelvic Curl / Bridge Hold': '🌉', 'Swimming (prone)': '🏊'
+};
+
+let currentExModalData = null;
+
+function openExModal(exName, exReps, exTip, exBadge, exColor, exTime) {
+  const media = exerciseMedia[exName] || {};
+  const steps = media.steps || ['Follow the demonstration above', 'Focus on form over speed', 'Breathe steadily throughout'];
+  currentExModalData = { exName, exReps, exTime, exColor };
+
+  // Set content
+  document.getElementById('exModalName').textContent = exName;
+  const repsEl = document.getElementById('exModalReps');
+  repsEl.textContent = '· ' + exReps;
+  repsEl.className = 'ex-modal-reps' + (exColor ? ' ' + exColor : '');
+  document.getElementById('exModalTip').textContent = exTip;
+
+  // Badges
+  const badgesEl = document.getElementById('exModalBadges');
+  badgesEl.innerHTML = '';
+  if (exBadge) {
+    const b = document.createElement('span');
+    b.className = 'ex-modal-badge badge-amber';
+    b.textContent = exBadge;
+    badgesEl.appendChild(b);
+  }
+  const colorMap = { green: 'badge-green', purple: 'badge-purple', blue: 'badge-purple', '': 'badge-green' };
+  const colBadge = document.createElement('span');
+  colBadge.className = 'ex-modal-badge ' + (colorMap[exColor||''] || 'badge-green');
+  colBadge.textContent = (exColor === 'purple' ? '🧘 Yoga' : exColor === 'blue' ? '💙 Pilates' : '💚 Strength');
+  badgesEl.appendChild(colBadge);
+
+  // Steps
+  const stepsEl = document.getElementById('exModalSteps');
+  stepsEl.innerHTML = steps.map((s,i)=>`<li><span class="step-num">${i+1}</span>${s}</li>`).join('');
+
+  // GIF
+  const gifWrap = document.getElementById('exModalGifWrap');
+  const loading = document.getElementById('exModalLoading');
+  gifWrap.innerHTML = '';
+  const loadDiv = document.createElement('div');
+  loadDiv.className = 'ex-modal-gif-loading';
+  loadDiv.innerHTML = '<span style="font-size:28px;">⏳</span><span>Loading...</span>';
+  gifWrap.appendChild(loadDiv);
+
+  if (media.gif) {
+    const img = document.createElement('img');
+    img.onload = () => { gifWrap.innerHTML = ''; gifWrap.appendChild(img); };
+    img.onerror = () => {
+      gifWrap.innerHTML = `<div class="ex-modal-gif-fallback" style="text-align:center;">${exerciseFallbackEmoji[exName]||'🏋️'}<br><span style="font-size:13px;color:var(--text3);margin-top:8px;display:block;">${exName}</span></div>`;
+    };
+    img.src = media.gif;
+    img.alt = exName;
+    img.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+  } else {
+    gifWrap.innerHTML = `<div class="ex-modal-gif-fallback">${exerciseFallbackEmoji[exName]||'🏋️'}</div>`;
+  }
+
+  // Timer btn label
+  document.getElementById('exModalTimerBtn').textContent = `⏱ Start ${exTime}s Timer`;
+  document.getElementById('exModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeExModal(e) {
+  if (e.target === document.getElementById('exModal')) closeExModalDirect();
+}
+function closeExModalDirect() {
+  document.getElementById('exModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function startTimerFromModal() {
+  if (currentExModalData) {
+    setCountdown(currentExModalData.exTime || 30);
+    const el = document.getElementById('timerExercise');
+    if(el) el.textContent = currentExModalData.exName;
+  }
+  closeExModalDirect();
+  // scroll to timer
+  const timer = document.querySelector('.timer-card');
+  if(timer) timer.scrollIntoView({behavior:'smooth', block:'center'});
+}
+let state = JSON.parse(localStorage.getItem('fitgirl_state') || '{}');
+if (!state.completedDays) state.completedDays = [];
+if (!state.totalWorkouts) state.totalWorkouts = 0;
+if (!state.totalMins) state.totalMins = 0;
+if (!state.streak) state.streak = 0;
+if (!state.weeklyDone) state.weeklyDone = [];
+
+let currentWorkout = null;
+let completedExercises = new Set();
+let timerInterval = null;
+let timerSec = 0;
+let timerRunning = false;
+let timerMode = 'stopwatch'; // 'stopwatch' or 'countdown'
+let countdownSec = 0;
+
+function saveState() { localStorage.setItem('fitgirl_state', JSON.stringify(state)); }
+
+function updateUI() {
+  document.getElementById('streakNum').textContent = state.streak;
+  document.getElementById('statWorkouts').textContent = state.totalWorkouts;
+  document.getElementById('statMins').textContent = state.totalMins;
+  document.getElementById('statWeek').textContent = (state.weeklyDone.length) + '/4';
+  // update day checkmarks
+  const days = ['mon','tue','wed','thu','fri','sat','sun'];
+  const btns = document.querySelectorAll('.day-btn');
+  btns.forEach((btn, i) => {
+    if (state.completedDays.includes(days[i])) btn.classList.add('completed');
+    else btn.classList.remove('completed');
+  });
+}
+
+// ---- NAVIGATION ----
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  const bnav = document.getElementById('bnav-' + name);
+  if (bnav) bnav.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function openWorkout(day) {
+  currentWorkout = day;
+  completedExercises = new Set();
+  stopTimer();
+  timerSec = 0;
+  renderWorkout(day);
+  document.getElementById('bnav-workout').style.display = 'flex';
+  showScreen('workout');
+  document.getElementById('bnav-workout').classList.add('active');
+  document.getElementById('bnav-home').classList.remove('active');
+}
+
+// ---- RENDER WORKOUT ----
+function renderWorkout(day) {
+  const w = workouts[day];
+  const el = document.getElementById('workoutContent');
+  if (w.rest) { el.innerHTML = renderRest(w); return; }
+  const totalEx = w.exercises.length;
+  el.innerHTML = `
+    <button class="back-btn" onclick="showScreen('home')">← Back</button>
+    <div class="workout-hero ${w.heroClass}">
+      <div class="wh-day">${w.label}</div>
+      <div class="wh-title">${w.title}</div>
+      <div class="wh-meta">${w.meta}</div>
+      <div class="wh-tags">${w.tags.map(t=>`<span class="wh-tag ${t.c}">${t.t}</span>`).join('')}</div>
+    </div>
+
+    <!-- PROGRESS -->
+    <div style="margin-bottom:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:12px;color:var(--text2);">Workout progress</span>
+        <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);" id="progressText">0/${totalEx}</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+    </div>
+
+    <!-- TIMER -->
+    <div class="timer-card" style="margin-bottom:16px;">
+      <div class="timer-label" id="timerLabel">Stopwatch</div>
+      <div class="timer-display" id="timerDisplay">00:00</div>
+      <div class="timer-exercise" id="timerExercise">Tap Start when ready</div>
+      <div class="timer-presets">
+        <button class="preset-btn active" id="preset-sw" onclick="setTimerMode('stopwatch')">⏱ Stopwatch</button>
+        <button class="preset-btn" id="preset-30" onclick="setCountdown(30)">30s</button>
+        <button class="preset-btn" id="preset-45" onclick="setCountdown(45)">45s</button>
+        <button class="preset-btn" id="preset-60" onclick="setCountdown(60)">1 min</button>
+        <button class="preset-btn" id="preset-120" onclick="setCountdown(120)">2 min</button>
+        <button class="preset-btn" id="preset-rest" onclick="setCountdown(45)">🔴 Rest 45s</button>
+      </div>
+      <div class="timer-controls">
+        <button class="timer-btn btn-start" id="timerStartBtn" onclick="toggleTimer()">▶ Start</button>
+        <button class="timer-btn btn-reset" onclick="resetTimer()">Reset</button>
+      </div>
+    </div>
+
+    <!-- WARM UP -->
+    <div class="sec-title" style="padding:0;margin-bottom:10px;">🔥 Warm Up · 3 min</div>
+    <div class="phase-block" style="margin-bottom:16px;">
+      ${w.warmup.map(item=>`<div class="exercise-item" style="cursor:default;grid-template-columns:20px 1fr;gap:12px;"><div style="color:var(--text3);font-size:14px;">·</div><div class="ex-name" style="font-size:12px;font-weight:400;color:var(--text2);">${item}</div></div>`).join('')}
+    </div>
+
+    <!-- MAIN EXERCISES -->
+    <div class="sec-title" style="padding:0;margin-bottom:10px;">⚡ Main Circuit · 2 Rounds</div>
+    <div class="phase-block" style="margin-bottom:16px;" id="exerciseList">
+      ${w.exercises.map((ex, i) => {
+        const media = exerciseMedia[ex.name] || {};
+        const hasGif = !!media.gif;
+        return `
+        <div class="exercise-item" id="ex-${i}" style="grid-template-columns:54px 1fr auto; position:relative;">
+          <div class="ex-gif-thumb-wrap" onclick="openExModal('${ex.name.replace(/'/g,"\\'")}','${ex.reps}','${ex.tip.replace(/'/g,"\\'")}','${ex.badge}','${ex.color||''}',${ex.time||30})">
+            ${hasGif
+              ? `<img src="${media.gif}" alt="${ex.name}" onerror="this.style.display='none';this.nextSibling.style.display='flex'" style="width:100%;height:100%;object-fit:cover;border-radius:7px;"><span style="display:none;font-size:18px;width:100%;height:100%;align-items:center;justify-content:center;">${ex.emoji}</span>`
+              : `<span>${ex.emoji}</span>`
+            }
+          </div>
+          <div onclick="toggleExercise(${i}, '${day}')">
+            <div class="ex-name">${ex.name}</div>
+            <div class="ex-note">${ex.note}</div>
+            ${ex.badge ? `<span class="ex-badge">${ex.badge}</span>` : ''}
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;" onclick="toggleExercise(${i}, '${day}')">
+            <div class="ex-reps ${ex.color||''}">${ex.reps}</div>
+            <div class="ex-check" id="check-${i}"></div>
+          </div>
+          <div class="ex-info-btn" onclick="openExModal('${ex.name.replace(/'/g,"\\'")}','${ex.reps}','${ex.tip.replace(/'/g,"\\'")}','${ex.badge}','${ex.color||''}',${ex.time||30})">ⓘ</div>
+        </div>
+      `}).join('')}
+    </div>
+
+    <!-- COOL DOWN -->
+    <div class="sec-title" style="padding:0;margin-bottom:10px;">🧊 Cool Down · 2 min</div>
+    <div class="phase-block" style="margin-bottom:20px;">
+      ${w.cooldown.map(item=>`<div class="exercise-item" style="cursor:default;grid-template-columns:20px 1fr;gap:12px;"><div style="color:var(--text3);font-size:14px;">·</div><div class="ex-name" style="font-size:12px;font-weight:400;color:var(--text2);">${item}</div></div>`).join('')}
+    </div>
+
+    <!-- EXERCISE VISUAL REFERENCE -->
+    <div class="sec-title" style="padding:0;margin-bottom:10px;">📸 Exercise Reference · Tap to expand</div>
+    <div class="ex-ref-grid" style="margin-bottom:20px;">
+      ${w.exercises.map(ex => {
+        const media = exerciseMedia[ex.name] || {};
+        return `
+        <div class="ex-ref-card" style="cursor:pointer;" onclick="openExModal('${ex.name.replace(/'/g,"\\'")}','${ex.reps}','${ex.tip.replace(/'/g,"\\'")}','${ex.badge}','${ex.color||''}',${ex.time||30})">
+          <div class="ex-ref-img" style="overflow:hidden;position:relative;">
+            ${media.gif
+              ? `<img src="${media.gif}" alt="${ex.name}" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;" onerror="this.style.display='none'">`
+              : ''
+            }
+            <span style="${media.gif ? 'display:none' : ''}">${ex.emoji}</span>
+            <div style="position:absolute;bottom:6px;right:6px;background:rgba(0,0,0,0.6);border-radius:6px;padding:2px 7px;font-size:9px;color:var(--text2);">Tap ⓘ</div>
+          </div>
+          <div class="ex-ref-body">
+            <div class="ex-ref-name">${ex.name}</div>
+            <div class="ex-ref-tip">${ex.tip}</div>
+            ${ex.badge ? `<span class="ex-ref-mod">${ex.badge}</span>` : ''}
+          </div>
+        </div>
+      `}).join('')}
+    </div>
+
+    <!-- YOUTUBE -->
+    <div class="sec-title" style="padding:0;margin-bottom:10px;">▶ Follow-Along Videos</div>
+    <div class="yt-grid" style="margin-bottom:20px;">
+      ${w.youtube.map(yt=>`
+        <a class="yt-card" href="https://www.youtube.com/results?search_query=${encodeURIComponent(yt.q)}" target="_blank">
+          <div class="yt-thumb">
+            <span>${yt.emoji}</span>
+            <div class="yt-play"><div class="yt-play-btn">▶</div></div>
+          </div>
+          <div class="yt-ch">${yt.ch}</div>
+          <div class="yt-q">${yt.q}</div>
+        </a>
+      `).join('')}
+    </div>
+
+    <!-- INJURY REMINDER -->
+    <div style="background:var(--amber-d);border:1px solid rgba(232,184,109,0.25);border-radius:var(--radius);padding:16px 18px;margin-bottom:20px;">
+      <div style="font-size:12px;font-weight:600;color:var(--amber);margin-bottom:6px;">⚠️ Your modifications</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.7;">
+        🦴 Left hand — all planks on forearms, no flat palm<br>
+        🦶 Feet — zero jumping, zero running<br>
+        ✋ Wall push-ups only — protects wrist loading<br>
+        🛑 Sharp pain = stop. Muscle burn = normal & good!
+      </div>
+    </div>
+
+    <!-- COMPLETE -->
+    <button class="complete-btn" id="completeBtn" onclick="completeWorkout('${day}')">
+      Mark Workout Complete 💚
+    </button>
+  `;
+}
+
+function renderRest(w) {
+  return `
+    <button class="back-btn" onclick="showScreen('home')">← Back</button>
+    <div class="workout-hero rest-hero">
+      <div class="wh-day">${w.label}</div>
+      <div class="wh-title">${w.title}</div>
+      <div class="wh-meta">${w.meta}</div>
+    </div>
+    <div class="rest-content" style="padding:20px 0 40px;">
+      <div class="rest-big">${w.restEmoji}</div>
+      <div class="rest-title">This is part of your plan</div>
+      <div class="rest-sub">Rest days are when your muscles repair and grow. Honouring rest = better results.</div>
+      <div class="rest-tip">
+        <div class="rest-tip-title">💚 Why rest matters for PCOS</div>
+        ${w.restTip}
+      </div>
+    </div>
+  `;
+}
+
+// ---- EXERCISE TOGGLE ----
+function toggleExercise(i, day) {
+  const item = document.getElementById('ex-' + i);
+  const check = document.getElementById('check-' + i);
+  if (completedExercises.has(i)) {
+    completedExercises.delete(i);
+    item.classList.remove('ex-done');
+    check.textContent = '';
+  } else {
+    completedExercises.add(i);
+    item.classList.add('ex-done');
+    check.textContent = '✓';
+    // auto-set timer for this exercise
+    const ex = workouts[day].exercises[i];
+    if (ex && ex.time) {
+      setCountdown(ex.time);
+      document.getElementById('timerExercise').textContent = ex.name;
+    }
+  }
+  updateProgress(day);
+}
+
+function updateProgress(day) {
+  const total = workouts[day].exercises.length;
+  const done = completedExercises.size;
+  const pct = Math.round((done/total)*100);
+  const bar = document.getElementById('progressBar');
+  const txt = document.getElementById('progressText');
+  if (bar) bar.style.width = pct + '%';
+  if (txt) txt.textContent = done + '/' + total;
+  if (done === total && total > 0) {
+    const btn = document.getElementById('completeBtn');
+    if (btn) btn.style.boxShadow = '0 0 0 3px var(--green)';
+  }
+}
+
+// ---- TIMER ----
+function pad(n) { return String(n).padStart(2,'0'); }
+function formatTime(sec) { return pad(Math.floor(sec/60)) + ':' + pad(sec%60); }
+
+function setTimerMode(mode) {
+  timerMode = mode;
+  stopTimer();
+  timerSec = 0;
+  document.getElementById('timerDisplay').textContent = '00:00';
+  document.getElementById('timerDisplay').className = 'timer-display';
+  document.getElementById('timerLabel').textContent = 'Stopwatch';
+  document.getElementById('timerStartBtn').textContent = '▶ Start';
+  document.querySelectorAll('.preset-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('preset-sw').classList.add('active');
+}
+
+function setCountdown(sec) {
+  stopTimer();
+  timerMode = 'countdown';
+  countdownSec = sec;
+  timerSec = sec;
+  document.getElementById('timerDisplay').textContent = formatTime(sec);
+  document.getElementById('timerDisplay').className = 'timer-display';
+  document.getElementById('timerLabel').textContent = 'Countdown — ' + sec + 's';
+  document.getElementById('timerStartBtn').textContent = '▶ Start';
+  document.querySelectorAll('.preset-btn').forEach(b=>b.classList.remove('active'));
+  const id = sec===30?'preset-30':sec===45?'preset-45':sec===60?'preset-60':sec===120?'preset-120':'';
+  if(id) document.getElementById(id).classList.add('active');
+}
+
+function toggleTimer() {
+  if (timerRunning) { pauseTimer(); } else { startTimer(); }
+}
+
+function startTimer() {
+  timerRunning = true;
+  document.getElementById('timerStartBtn').textContent = '⏸ Pause';
+  if (timerMode === 'stopwatch') {
+    timerInterval = setInterval(() => {
+      timerSec++;
+      document.getElementById('timerDisplay').textContent = formatTime(timerSec);
+      document.getElementById('timerDisplay').className = 'timer-display running';
+    }, 1000);
+  } else {
+    timerInterval = setInterval(() => {
+      timerSec--;
+      document.getElementById('timerDisplay').textContent = formatTime(timerSec);
+      if (timerSec <= 5) document.getElementById('timerDisplay').className = 'timer-display warning';
+      else document.getElementById('timerDisplay').className = 'timer-display running';
+      if (timerSec <= 0) {
+        stopTimer();
+        document.getElementById('timerDisplay').textContent = '✓ Done!';
+        document.getElementById('timerDisplay').className = 'timer-display';
+        document.getElementById('timerExercise').textContent = '🎉 Rest or next exercise!';
+        document.getElementById('timerStartBtn').textContent = '▶ Start';
+      }
+    }, 1000);
+  }
+}
+
+function pauseTimer() {
+  timerRunning = false;
+  clearInterval(timerInterval);
+  document.getElementById('timerStartBtn').textContent = '▶ Resume';
+  document.getElementById('timerDisplay').className = 'timer-display';
+}
+
+function stopTimer() {
+  timerRunning = false;
+  clearInterval(timerInterval);
+}
+
+function resetTimer() {
+  stopTimer();
+  if (timerMode === 'countdown') { timerSec = countdownSec; }
+  else { timerSec = 0; }
+  const el = document.getElementById('timerDisplay');
+  if (el) {
+    el.textContent = formatTime(timerSec);
+    el.className = 'timer-display';
+  }
+  const btn = document.getElementById('timerStartBtn');
+  if (btn) btn.textContent = '▶ Start';
+}
+
+// ---- COMPLETE WORKOUT ----
+function completeWorkout(day) {
+  const w = workouts[day];
+  if (!state.completedDays.includes(day)) state.completedDays.push(day);
+  if (!state.weeklyDone.includes(day)) state.weeklyDone.push(day);
+  state.totalWorkouts++;
+  state.totalMins += w.mins || 20;
+  state.streak++;
+  saveState();
+  updateUI();
+
+  const emojis = { strength:'💪', yoga:'🧘‍♀️', pilates:'🏋️‍♀️' };
+  document.getElementById('modalEmoji').textContent = emojis[w.type] || '🎉';
+  document.getElementById('modalTitle').textContent = w.title + ' done!';
+  document.getElementById('modalSub').textContent = 'Every session is directly improving your hormones, energy, and PCOS symptoms. That\'s a real win. 💚';
+  document.getElementById('completeModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('completeModal').classList.remove('open');
+  showScreen('home');
+}
+
+function confirmReset() {
+  if (confirm('Reset all progress to zero? This cannot be undone.')) {
+    state = { completedDays: [], totalWorkouts: 0, totalMins: 0, streak: 0, weeklyDone: [] };
+    saveState();
+    updateUI();
+  }
+}
+
+// ---- INIT ----
+updateUI();
+</script>
+</body>
+</html>
